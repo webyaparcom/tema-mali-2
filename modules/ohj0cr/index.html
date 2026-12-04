@@ -98,11 +98,15 @@
 </footer>
 
 <style>
+  /* 20 Kas 2026 (görev 20261120-060127-s74y): sabit #fff/#333/#666/#eee/#f07c37 → var(--mx-site-*, <eski sabit>) (contact-3 /
+     k9ct01 kalıbı). Karışımlarda İKİ var()'ın yedeği de eski sabittir → token basılmayan (müşteri) sitede renk bayt bayt aynı;
+     tokenlı sitede yazı/zemin paletten gelir, koyu modda (colorScheme:"auto") li/başlık koyu zeminde koyu kalmaz (mali-2 1.5).
+     Birincil renk yazı olarak: birincil %60 + yazı rengi %40 → açık modda koyulaşır, koyu modda açılır (iki modda okunur). */
   .modulex-footer-v3 {
-    background: #fff;
+    background: var(--mx-site-bg, #fff);
     font-family: var(--mx-font-sans, Rubik, sans-serif);
-    color: #333;
-    border-top: 1px solid #eee;
+    color: var(--mx-site-text, #333);
+    border-top: 1px solid color-mix(in srgb, var(--mx-site-text, #eee) 12%, var(--mx-site-bg, #eee));
     padding: 40px 20px 20px;
     text-align: center;
   }
@@ -129,7 +133,7 @@
   .modulex-footer-col h4 {
     text-transform: uppercase;
     font-size: 14px;
-    color: #666;
+    color: color-mix(in srgb, var(--mx-site-text, #666) 72%, var(--mx-site-bg, #666));
     margin-bottom: 10px;
     font-weight: 700;
   }
@@ -142,14 +146,14 @@
 
   .modulex-footer-col ul li {
     font-size: 14px;
-    color: #333;
+    color: var(--mx-site-text, #333);
     line-height: 1.8;
   }
 
   .modulex-footer-divider {
     height: 200px;
     width: 1px;
-    background: #eee;
+    background: color-mix(in srgb, var(--mx-site-text, #eee) 12%, var(--mx-site-bg, #eee));
   }
 
   .modulex-footer-center {
@@ -184,7 +188,7 @@
   }
 
   .modulex-footer-contact-box {
-    background: #fafafa;
+    background: var(--mx-site-surface, #fafafa);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     border-radius: 5px;
     padding: 14px 20px;
@@ -197,7 +201,7 @@
 
   .modulex-footer-phone-icon {
     font-size: 35px !important;
-    color: #f07c37;
+    color: color-mix(in srgb, var(--mx-site-primary, #f07c37) 60%, var(--mx-site-text, #f07c37));
   }
 
   .modulex-footer-contact-texts {
@@ -206,13 +210,13 @@
 
   .modulex-footer-help-label {
     font-size: 13px;
-    color: #666;
+    color: color-mix(in srgb, var(--mx-site-text, #666) 72%, var(--mx-site-surface, #666));
     margin: 0;
   }
 
   .modulex-footer-phone {
     font-size: 16px;
-    color: #f07c37;
+    color: color-mix(in srgb, var(--mx-site-primary, #f07c37) 60%, var(--mx-site-text, #f07c37));
     font-weight: bold;
     margin: 0;
   }
@@ -222,8 +226,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 24px;
-    background: #fafafa;
-    border: 1px solid #eee;
+    background: var(--mx-site-surface, #fafafa);
+    border: 1px solid color-mix(in srgb, var(--mx-site-text, #eee) 12%, var(--mx-site-surface, #eee));
     border-radius: 6px;
     padding: 18px 24px;
     margin: 32px auto 0 auto;
@@ -245,13 +249,15 @@
   .modulex-footer-newsletter-inline input {
     padding: 8px 12px;
     width: 180px;
-    border: 1px solid #ccc;
+    border: 1px solid color-mix(in srgb, var(--mx-site-text, #ccc) 25%, var(--mx-site-bg, #ccc));
+    background: var(--mx-site-bg, Field); /* yedek = tarayıcı varsayılanı (eskiden zemin/yazı verilmiyordu) */
+    color: var(--mx-site-text, FieldText);
     border-radius: 2px;
   }
 
   .modulex-footer-newsletter-inline button {
-    background: #f07c37;
-    color: #fff;
+    background: var(--mx-site-primary, #f07c37);
+    color: var(--mx-site-primary-contrast, #fff);
     border: none;
     padding: 8px 16px;
     border-radius: 2px;
@@ -283,7 +289,7 @@
     max-width: 1100px;
     margin: 16px auto 0;
     font-size: 13px;
-    color: #888;
+    color: color-mix(in srgb, var(--mx-site-text, #888) 66%, var(--mx-site-bg, #888));
     padding: 0 12px;
     flex-wrap: wrap;
   }
