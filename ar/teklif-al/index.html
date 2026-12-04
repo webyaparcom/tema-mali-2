@@ -53,7 +53,7 @@
   <link rel="stylesheet" href="/src/mx-ui.css?v=1e0459e3" />
   <link rel="stylesheet" href="/src/material-symbols-outlined.css?v=627a4927" />
   
-  <link rel="stylesheet" href="/src/cookie.css?v=86fd23c5" />
+  <link rel="stylesheet" href="/src/cookie.css?v=6c3fbe06" />
   <link rel="stylesheet" href="/src/swiper-bundle.min.css?v=ca16ef6e" />
   <link rel="shortcut icon" href="/img/icon.png?v=fe039a9d" type="image/png" />
   <link rel="apple-touch-icon" href="/img/icon.png" />
@@ -101,7 +101,7 @@
         "@type": "ImageObject",
         "url": "https://mali-2.webyapar.com/img/logo.png"
       },
-      "dateModified": "2026-11-16T12:20:48.392Z",
+      "dateModified": "2026-12-03T21:51:12.619Z",
       "breadcrumb": {
         "@id": "https://mali-2.webyapar.com/ar/teklif-al/#breadcrumb"
       }
@@ -128,7 +128,8 @@
 }
 </script>
   
-<link rel="stylesheet" href="style.css?v=8d7cceeb">
+  <meta name="mx-cerez-simge" content="gizle" />
+<link rel="stylesheet" href="style.css?v=de525459">
 </head>
 
 <body>
@@ -150,14 +151,20 @@
       }
     })();
   </script>
-  <div id="header"><div class="h0000-db" id="db-k8db01" role="region" aria-label="تنبيه الموقع التجريبي" data-tone="info" style="--db-bg:var(--mx-site-text, #1b1b1b);--db-fg:var(--mx-site-bg, #ffffff)">
-  <span class="material-symbols-outlined h0000-db-icon" aria-hidden="true">info</span>
-  <p class="h0000-db-text">هذا موقع تجريبي — المحتوى افتراضي ولا يتم تحصيل أي مدفوعات</p>
-  <a class="h0000-db-cta" href="https://webyapar.com/temalar" target="_blank" rel="noopener noreferrer">
-    <span>اطلب هذا القالب</span><span class="mx-visually-hidden"> (يفتح في علامة تبويب جديدة)</span>
-    <span class="material-symbols-outlined mx-flip h0000-db-arrow" aria-hidden="true">arrow_forward</span>
-  </a>
-  
+  <div id="header"><div class="h0000-db" id="db-k8db01" data-tone="info" style="--db-bg:var(--mx-site-text, #1b1b1b);--db-fg:var(--mx-site-bg, #ffffff)" hidden>
+  <div class="h0000-db-kutu" role="dialog" aria-modal="true" aria-labelledby="db-k8db01-b" aria-describedby="db-k8db01-m" aria-label="تنبيه الموقع التجريبي">
+    <span class="material-symbols-outlined h0000-db-icon" aria-hidden="true">info</span>
+    <p class="h0000-db-baslik" id="db-k8db01-b">موقع تجريبي</p>
+    <p class="h0000-db-text" id="db-k8db01-m">هذا موقع تجريبي — المحتوى افتراضي ولا يتم تحصيل أي مدفوعات</p>
+    <div class="h0000-db-eylem">
+      <button type="button" class="h0000-db-ok" data-db-ok>فهمت</button>
+      <a class="h0000-db-cta" href="https://webyapar.com/temalar" target="_blank" rel="noopener noreferrer">
+        <span>اطلب هذا القالب</span><span class="mx-visually-hidden"> (يفتح في علامة تبويب جديدة)</span>
+        <span class="material-symbols-outlined mx-flip h0000-db-arrow" aria-hidden="true">arrow_forward</span>
+      </a>
+      
+    </div>
+  </div>
 </div>
 <script defer src="https://webyapar.com/api/portal/tema-hata.js"></script>
 
@@ -168,65 +175,84 @@
     if (!kok) {
       return;
     }
-    var itilenler = [];
-    var gorulen = [];
+    var ANAHTAR = "mx-demo-onay";
+    var CEREZ = "mx_demo_onay";
 
-    function ustaTasi() {
-      var govde = document.body;
-      if (!govde || kok.parentNode === govde) {
+    function webyaparMi(host) {
+      host = String(host || "").toLowerCase();
+      return host === "webyapar.com" || host === "www.webyapar.com";
+    }
+    function hostAl(adres) {
+      try { return new URL(adres).hostname; } catch (e) { return ""; }
+    }
+    function webyaparIcinde() {
+      if (webyaparMi(location.hostname)) {
+        return true;
+      }
+      var cercevede = false;
+      try { cercevede = window.self !== window.top; } catch (e) { cercevede = true; }
+      if (!cercevede) {
+        return false;
+      }
+      var atalar = location.ancestorOrigins;
+      if (atalar && atalar.length) {
+        for (var i = 0; i < atalar.length; i++) {
+          if (webyaparMi(hostAl(atalar[i]))) { return true; }
+        }
+      }
+      return webyaparMi(hostAl(document.referrer));
+    }
+    function onayliMi() {
+      try { if (localStorage.getItem(ANAHTAR) === "1") { return true; } } catch (e) {}
+      return document.cookie.split(/;\s*/).indexOf(CEREZ + "=1") !== -1;
+    }
+    function onayla() {
+      try { localStorage.setItem(ANAHTAR, "1"); } catch (e) {}
+      var alan = /(^|\.)webyapar\.com$/i.test(location.hostname) ? "; domain=.webyapar.com" : "";
+      document.cookie = CEREZ + "=1; max-age=31536000; path=/; SameSite=Lax" + alan + (location.protocol === "https:" ? "; Secure" : "");
+    }
+
+    if (webyaparIcinde() || onayliMi()) {
+      kok.parentNode.removeChild(kok);
+      return;
+    }
+
+    var ok = kok.querySelector("[data-db-ok]");
+    var onceki = document.activeElement;
+    if (document.body && kok.parentNode !== document.body) {
+      document.body.appendChild(kok);
+    }
+    kok.hidden = false;
+    var eskiTasma = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    function kapat() {
+      onayla();
+      document.documentElement.style.overflow = eskiTasma;
+      document.removeEventListener("keydown", tus, true);
+      if (kok.parentNode) { kok.parentNode.removeChild(kok); }
+      if (onceki && onceki.focus) { try { onceki.focus(); } catch (e) {} }
+    }
+    function tus(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        kapat();
         return;
       }
-      var ilk = document.getElementById("header");
-      if (ilk && ilk.parentNode === govde) {
-        govde.insertBefore(kok, ilk);
-      } else {
-        govde.insertBefore(kok, govde.firstChild);
+      if (e.key !== "Tab") {
+        return;
       }
+      var odak = kok.querySelectorAll("button, a[href]");
+      if (!odak.length) { return; }
+      var ilk = odak[0], son = odak[odak.length - 1];
+      if (e.shiftKey && document.activeElement === ilk) { e.preventDefault(); son.focus(); }
+      else if (!e.shiftKey && document.activeElement === son) { e.preventDefault(); ilk.focus(); }
     }
-
-    function adayMi(el) {
-      if (el === kok || kok.contains(el) || el.nodeType !== 1) {
-        return false;
-      }
-      var cs = window.getComputedStyle(el);
-      if ((cs.position !== "fixed" && cs.position !== "sticky") || cs.display === "none") {
-        return false;
-      }
-      
-      return parseFloat(cs.top) === 0 && el.offsetHeight > 0 && el.offsetHeight <= 200;
+    if (ok) {
+      ok.addEventListener("click", kapat);
+      setTimeout(function () { ok.focus(); }, 50);
     }
-
-    function it() {
-      var h = kok.offsetHeight;
-      document.documentElement.style.setProperty("--mx-demo-bandi-h", h + "px");
-      var liste = document.querySelectorAll("#header *, body > *");
-      for (var i = 0; i < liste.length; i++) {
-        var el = liste[i];
-        if (gorulen.indexOf(el) !== -1) {
-          continue;
-        }
-        if (adayMi(el)) {
-          gorulen.push(el);
-          itilenler.push(el);
-        }
-      }
-      for (var j = 0; j < itilenler.length; j++) {
-        itilenler[j].style.top = h + "px";
-      }
-    }
-
-    ustaTasi();
-    it();
-    window.addEventListener("load", function () {
-      ustaTasi();
-      it();
-      setTimeout(it, 400);
-      setTimeout(it, 1500);
-    });
-    window.addEventListener("resize", it);
-    if (window.ResizeObserver) {
-      new window.ResizeObserver(it).observe(kok);
-    }
+    document.addEventListener("keydown", tus, true);
   })();
 </script>
 <div class="h0001">
@@ -258,7 +284,7 @@
      </div>
     </a>
     
-    <a href="iletisim" class="mobil-closed" target="_blank" rel="noopener noreferrer">
+    <a href="/ar/iletisim/" class="mobil-closed" target="_blank" rel="noopener noreferrer">
      <div class="material-symbols-outlined h0001-icon" style="color:#1E3A5F">schedule</div>
      <div>
       <div  class="h0001-title">ساعات العمل</div>
@@ -342,7 +368,7 @@
      </div>
     </a>
     
-    <a href="iletisim" class="mobil-closed" target="_blank" rel="noopener noreferrer">
+    <a href="/ar/iletisim/" class="mobil-closed" target="_blank" rel="noopener noreferrer">
      <div class="material-symbols-outlined h0001-icon" style="color:#1E3A5F">schedule</div>
      <div>
       <div  class="h0001-title">ساعات العمل</div>
@@ -488,7 +514,7 @@
   <div id="content"><section class="b0000-teklif-sihirbazi-hero" aria-labelledby="b0000-teklif-sihirbazi-hero-q9phgb-b">
   <div class="b0000-teklif-sihirbazi-hero-ic">
     
-    <div class="b0000-teklif-sihirbazi-hero-kafa b0000-teklif-sihirbazi-hero-gir"><p class="b0000-teklif-sihirbazi-hero-ust">مكتب محاسب قانوني</p><h1 class="b0000-teklif-sihirbazi-hero-h1" id="b0000-teklif-sihirbazi-hero-q9phgb-b">اطلب عرضًا في ثلاث خطوات</h1><p class="b0000-teklif-sihirbazi-hero-metin">اختر نوع نشاطك وأدخل حجم المستندات الشهري، وسنعود إليك لتحديد لقاء أولي. تُقدَّم الأتعاب كتابيًا في اللقاء.</p><div class="b0000-teklif-sihirbazi-hero-cta"><a class="b0000-teklif-sihirbazi-hero-dugme" href="/ar/hizmetler/">مجالات الخدمة<span class="material-symbols-outlined mx-flip" aria-hidden="true">arrow_forward</span></a><a class="b0000-teklif-sihirbazi-hero-dugme b0000-teklif-sihirbazi-hero-dugme--ikincil" href="/ar/sorular/">الأسئلة الشائعة</a></div></div><form class="b0000-teklif-sihirbazi-hero-sihirbaz" data-fb-randevu data-gonderim="whatsapp" data-wa="903420700303" data-eposta="ofis@vademali.example" data-action="" data-konu="اطلب عرضًا في ثلاث خطوات" data-ok="تم إرسال رسالتك. سنعود إليك قريبًا." data-hata="تعذّر إرسال الرسالة. يرجى التواصل عبر الهاتف أو البريد الإلكتروني."><div class="b0000-teklif-sihirbazi-hero-ray"><ol class="b0000-teklif-sihirbazi-hero-isaretler"><li class="b0000-teklif-sihirbazi-hero-isaret" data-adim-isaret><span class="b0000-teklif-sihirbazi-hero-ino">1</span><span class="b0000-teklif-sihirbazi-hero-iad">نوع النشاط</span></li><li class="b0000-teklif-sihirbazi-hero-isaret" data-adim-isaret><span class="b0000-teklif-sihirbazi-hero-ino">2</span><span class="b0000-teklif-sihirbazi-hero-iad">خدمات إضافية</span></li><li class="b0000-teklif-sihirbazi-hero-isaret" data-adim-isaret><span class="b0000-teklif-sihirbazi-hero-ino">3</span><span class="b0000-teklif-sihirbazi-hero-iad">التواصل</span></li></ol><ul class="b0000-teklif-sihirbazi-hero-ozet" data-ozet aria-label="ملخص الطلب"></ul></div><div class="b0000-teklif-sihirbazi-hero-adimlar"><fieldset class="b0000-teklif-sihirbazi-hero-adim" data-adim><legend class="b0000-teklif-sihirbazi-hero-alegend">نوع النشاط</legend><div class="b0000-teklif-sihirbazi-hero-karolar"><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h1" data-metin="مهنة حرة" data-etiket="نوع النشاط" required /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">person</span><strong class="b0000-teklif-sihirbazi-hero-kad">مهنة حرة</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h2" data-metin="مؤسسة فردية" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">storefront</span><strong class="b0000-teklif-sihirbazi-hero-kad">مؤسسة فردية</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h3" data-metin="شركة محدودة / مساهمة" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">apartment</span><strong class="b0000-teklif-sihirbazi-hero-kad">شركة محدودة / مساهمة</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h4" data-metin="بائع عبر الإنترنت" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">shopping_cart</span><strong class="b0000-teklif-sihirbazi-hero-kad">بائع عبر الإنترنت</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h5" data-metin="شركة جديدة" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">add_business</span><strong class="b0000-teklif-sihirbazi-hero-kad">شركة جديدة</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label></div></fieldset><fieldset class="b0000-teklif-sihirbazi-hero-adim" data-adim><legend class="b0000-teklif-sihirbazi-hero-alegend">خدمات إضافية</legend><div class="b0000-teklif-sihirbazi-hero-alan b0000-teklif-sihirbazi-hero-alan--olcu"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-olcu">عدد الفواتير والإيصالات شهريًا</label><div class="b0000-teklif-sihirbazi-hero-olcu"><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-olcu" name="olcu" type="number" inputmode="decimal" min="0" step="any" data-etiket="عدد الفواتير والإيصالات شهريًا (مستند)" /><span class="b0000-teklif-sihirbazi-hero-birim">مستند</span></div></div><fieldset class="b0000-teklif-sihirbazi-hero-grup"><legend class="b0000-teklif-sihirbazi-hero-etiket">خدمات إضافية</legend><div class="b0000-teklif-sihirbazi-hero-cipler"><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="الرواتب والتأمينات" data-metin="الرواتب والتأمينات" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">الرواتب والتأمينات</span></label><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="التحول إلى الفاتورة الإلكترونية" data-metin="التحول إلى الفاتورة الإلكترونية" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">التحول إلى الفاتورة الإلكترونية</span></label><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="تقرير الفترة" data-metin="تقرير الفترة" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">تقرير الفترة</span></label><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="نقل المحاسب" data-metin="نقل المحاسب" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">نقل المحاسب</span></label></div></fieldset></fieldset><fieldset class="b0000-teklif-sihirbazi-hero-adim" data-adim><legend class="b0000-teklif-sihirbazi-hero-alegend">التواصل</legend><div class="b0000-teklif-sihirbazi-hero-alanlar"><div class="b0000-teklif-sihirbazi-hero-alan"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-name">اسمك ولقبك<span class="b0000-teklif-sihirbazi-hero-zor" aria-hidden="true"> *</span></label><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-name" name="name" type="text" data-etiket="اسمك ولقبك" autocomplete="name" required /></div><div class="b0000-teklif-sihirbazi-hero-alan"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-phone">الهاتف<span class="b0000-teklif-sihirbazi-hero-zor" aria-hidden="true"> *</span></label><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-phone" name="phone" type="tel" data-etiket="الهاتف" autocomplete="tel" required inputmode="tel" minlength="7" /></div><div class="b0000-teklif-sihirbazi-hero-alan"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-email">البريد الإلكتروني</label><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-email" name="email" type="email" data-etiket="البريد الإلكتروني" autocomplete="email" /></div><div class="b0000-teklif-sihirbazi-hero-alan b0000-teklif-sihirbazi-hero-alan--genis"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-message">رسالتك</label><textarea class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-message" name="message" rows="3" data-etiket="رسالتك"></textarea></div></div></fieldset><div class="b0000-teklif-sihirbazi-hero-nav"><button type="button" class="b0000-teklif-sihirbazi-hero-dugme b0000-teklif-sihirbazi-hero-dugme--ikincil" data-geri><span class="material-symbols-outlined mx-flip" aria-hidden="true">arrow_back</span>السابق</button><button type="button" class="b0000-teklif-sihirbazi-hero-dugme" data-ileri>التالي<span class="material-symbols-outlined mx-flip" aria-hidden="true">arrow_forward</span></button><button type="submit" class="b0000-teklif-sihirbazi-hero-dugme b0000-teklif-sihirbazi-hero-gonder" data-son>اطلب لقاءً<span class="material-symbols-outlined" aria-hidden="true">chat</span></button><p class="b0000-teklif-sihirbazi-hero-durum" role="status" aria-live="polite"></p></div></div></form>
+    <div class="b0000-teklif-sihirbazi-hero-kafa b0000-teklif-sihirbazi-hero-gir"><p class="b0000-teklif-sihirbazi-hero-ust">مكتب محاسب قانوني</p><h1 class="b0000-teklif-sihirbazi-hero-h1" id="b0000-teklif-sihirbazi-hero-q9phgb-b">اطلب عرضًا</h1><p class="b0000-teklif-sihirbazi-hero-metin">اختر نوع نشاطك وأدخل حجم المستندات الشهري، وسنعود إليك لتحديد لقاء أولي. تُقدَّم الأتعاب كتابيًا في اللقاء.</p><div class="b0000-teklif-sihirbazi-hero-cta"><a class="b0000-teklif-sihirbazi-hero-dugme" href="/ar/hizmetler/">مجالات الخدمة<span class="material-symbols-outlined mx-flip" aria-hidden="true">arrow_forward</span></a><a class="b0000-teklif-sihirbazi-hero-dugme b0000-teklif-sihirbazi-hero-dugme--ikincil" href="/ar/sorular/">الأسئلة الشائعة</a></div></div><form class="b0000-teklif-sihirbazi-hero-sihirbaz" data-fb-randevu data-gonderim="whatsapp" data-wa="903420700303" data-eposta="ofis@vademali.example" data-action="" data-konu="اطلب عرضًا في ثلاث خطوات" data-ok="تم إرسال رسالتك. سنعود إليك قريبًا." data-hata="تعذّر إرسال الرسالة. يرجى التواصل عبر الهاتف أو البريد الإلكتروني."><div class="b0000-teklif-sihirbazi-hero-ray"><ol class="b0000-teklif-sihirbazi-hero-isaretler"><li class="b0000-teklif-sihirbazi-hero-isaret" data-adim-isaret><span class="b0000-teklif-sihirbazi-hero-ino">1</span><span class="b0000-teklif-sihirbazi-hero-iad">نوع النشاط</span></li><li class="b0000-teklif-sihirbazi-hero-isaret" data-adim-isaret><span class="b0000-teklif-sihirbazi-hero-ino">2</span><span class="b0000-teklif-sihirbazi-hero-iad">خدمات إضافية</span></li><li class="b0000-teklif-sihirbazi-hero-isaret" data-adim-isaret><span class="b0000-teklif-sihirbazi-hero-ino">3</span><span class="b0000-teklif-sihirbazi-hero-iad">التواصل</span></li></ol><ul class="b0000-teklif-sihirbazi-hero-ozet" data-ozet aria-label="ملخص الطلب"></ul></div><div class="b0000-teklif-sihirbazi-hero-adimlar"><fieldset class="b0000-teklif-sihirbazi-hero-adim" data-adim><legend class="b0000-teklif-sihirbazi-hero-alegend">نوع النشاط</legend><div class="b0000-teklif-sihirbazi-hero-karolar"><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h1" data-metin="مهنة حرة" data-etiket="نوع النشاط" required /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">person</span><strong class="b0000-teklif-sihirbazi-hero-kad">مهنة حرة</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h2" data-metin="مؤسسة فردية" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">storefront</span><strong class="b0000-teklif-sihirbazi-hero-kad">مؤسسة فردية</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h3" data-metin="شركة محدودة / مساهمة" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">apartment</span><strong class="b0000-teklif-sihirbazi-hero-kad">شركة محدودة / مساهمة</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h4" data-metin="بائع عبر الإنترنت" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">shopping_cart</span><strong class="b0000-teklif-sihirbazi-hero-kad">بائع عبر الإنترنت</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label><label class="b0000-teklif-sihirbazi-hero-karo"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="service" value="h5" data-metin="شركة جديدة" data-etiket="نوع النشاط" /><span class="b0000-teklif-sihirbazi-hero-kic"><span class="b0000-teklif-sihirbazi-hero-kikon material-symbols-outlined" aria-hidden="true">add_business</span><strong class="b0000-teklif-sihirbazi-hero-kad">شركة جديدة</strong><span class="b0000-teklif-sihirbazi-hero-ktik material-symbols-outlined" aria-hidden="true">check</span></span></label></div></fieldset><fieldset class="b0000-teklif-sihirbazi-hero-adim" data-adim><legend class="b0000-teklif-sihirbazi-hero-alegend">خدمات إضافية</legend><div class="b0000-teklif-sihirbazi-hero-alan b0000-teklif-sihirbazi-hero-alan--olcu"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-olcu">عدد الفواتير والإيصالات شهريًا</label><div class="b0000-teklif-sihirbazi-hero-olcu"><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-olcu" name="olcu" type="number" inputmode="decimal" min="0" step="any" data-etiket="عدد الفواتير والإيصالات شهريًا (مستند)" /><span class="b0000-teklif-sihirbazi-hero-birim">مستند</span></div></div><fieldset class="b0000-teklif-sihirbazi-hero-grup"><legend class="b0000-teklif-sihirbazi-hero-etiket">خدمات إضافية</legend><div class="b0000-teklif-sihirbazi-hero-cipler"><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="الرواتب والتأمينات" data-metin="الرواتب والتأمينات" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">الرواتب والتأمينات</span></label><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="التحول إلى الفاتورة الإلكترونية" data-metin="التحول إلى الفاتورة الإلكترونية" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">التحول إلى الفاتورة الإلكترونية</span></label><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="تقرير الفترة" data-metin="تقرير الفترة" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">تقرير الفترة</span></label><label class="b0000-teklif-sihirbazi-hero-cip"><input class="b0000-teklif-sihirbazi-hero-radyo" type="radio" name="kapsam" value="نقل المحاسب" data-metin="نقل المحاسب" data-etiket="خدمات إضافية" /><span class="b0000-teklif-sihirbazi-hero-cyazi">نقل المحاسب</span></label></div></fieldset></fieldset><fieldset class="b0000-teklif-sihirbazi-hero-adim" data-adim><legend class="b0000-teklif-sihirbazi-hero-alegend">التواصل</legend><div class="b0000-teklif-sihirbazi-hero-alanlar"><div class="b0000-teklif-sihirbazi-hero-alan"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-name">اسمك ولقبك<span class="b0000-teklif-sihirbazi-hero-zor" aria-hidden="true"> *</span></label><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-name" name="name" type="text" data-etiket="اسمك ولقبك" autocomplete="name" required /></div><div class="b0000-teklif-sihirbazi-hero-alan"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-phone">الهاتف<span class="b0000-teklif-sihirbazi-hero-zor" aria-hidden="true"> *</span></label><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-phone" name="phone" type="tel" data-etiket="الهاتف" autocomplete="tel" required inputmode="tel" minlength="7" /></div><div class="b0000-teklif-sihirbazi-hero-alan"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-email">البريد الإلكتروني</label><input class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-email" name="email" type="email" data-etiket="البريد الإلكتروني" autocomplete="email" /></div><div class="b0000-teklif-sihirbazi-hero-alan b0000-teklif-sihirbazi-hero-alan--genis"><label class="b0000-teklif-sihirbazi-hero-etiket" for="b0000-teklif-sihirbazi-hero-q9phgb-message">رسالتك</label><textarea class="b0000-teklif-sihirbazi-hero-girdi" id="b0000-teklif-sihirbazi-hero-q9phgb-message" name="message" rows="3" data-etiket="رسالتك"></textarea></div></div></fieldset><div class="b0000-teklif-sihirbazi-hero-nav"><button type="button" class="b0000-teklif-sihirbazi-hero-dugme b0000-teklif-sihirbazi-hero-dugme--ikincil" data-geri><span class="material-symbols-outlined mx-flip" aria-hidden="true">arrow_back</span>السابق</button><button type="button" class="b0000-teklif-sihirbazi-hero-dugme" data-ileri>التالي<span class="material-symbols-outlined mx-flip" aria-hidden="true">arrow_forward</span></button><button type="submit" class="b0000-teklif-sihirbazi-hero-dugme b0000-teklif-sihirbazi-hero-gonder" data-son>اطلب لقاءً<span class="material-symbols-outlined" aria-hidden="true">chat</span></button><p class="b0000-teklif-sihirbazi-hero-durum" role="status" aria-live="polite"></p></div></div></form>
   </div>
 </section>
 
@@ -769,20 +795,7 @@
         <button>اشترك</button>
       </div>
 
-      <div class="f0000-footer-social-icons-inline">
-        <a href="https://facebook.com" target="_blank">
-          <img src="/img/y6fgl7/facebook.png" alt="Facebook"  loading="lazy"/>
-        </a>
-        <a href="https://instagram.com" target="_blank">
-          <img src="/img/y6fgl7/instagram.png" alt="Instagram"  loading="lazy"/>
-        </a>
-        <a href="https://twitter.com" target="_blank">
-          <img src="/img/y6fgl7/twitter.png" alt="Twitter"  loading="lazy"/>
-        </a>
-        <a href="https://linkedin.com" target="_blank">
-          <img src="/img/y6fgl7/linkedin.png" alt="LinkedIn"  loading="lazy"/>
-        </a>
-      </div>
+      
     </div>
 
     
@@ -803,15 +816,15 @@
   <p class="f0001-dk-text">تم إعداد هذا العرض التجريبي بواسطة <bdi class="f0001-dk-brand" dir="ltr">Webyapar</bdi> — <a class="f0001-dk-cta" href="https://webyapar.com/temalar#mali-2" target="_blank" rel="noopener noreferrer"><span>اطلب هذا القالب</span><span class="mx-visually-hidden"> (يفتح في علامة تبويب جديدة)</span><span class="material-symbols-outlined mx-flip f0001-dk-arrow" aria-hidden="true">arrow_forward</span></a></p>
 </div>
 
-<nav class="wm-yasal" aria-label="الشركة والشؤون القانونية" style="box-sizing:border-box;width:100%;max-width:100%;padding:12px 16px;background:#1E3046;color:#ffffff;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere"><strong style="color:#ffffff">الشركة والشؤون القانونية</strong><a href="/ar/misyon/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">المهمة</a><a href="/ar/vizyon/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">الرؤية</a><a href="/ar/kalitepolitikamiz/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">سياسة الجودة</a><a href="/ar/gizlilikpolitikasi/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">سياسة الخصوصية</a><a href="/ar/kullanicahaklari/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">حقوق المستخدم</a><a href="/ar/yasaluyari/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">إشعار قانوني</a></nav></div>
+<nav class="wm-yasal" aria-label="الشركة والشؤون القانونية" style="box-sizing:border-box;width:100%;max-width:100%;padding:12px 16px;background:#1E3046;color:#ffffff;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere"><strong style="color:#ffffff">الشركة والشؤون القانونية</strong><a href="/ar/misyon/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">المهمة</a><a href="/ar/vizyon/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">الرؤية</a><a href="/ar/kalitepolitikamiz/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">سياسة الجودة</a><a href="/ar/gizlilikpolitikasi/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">سياسة الخصوصية</a><a href="/ar/kullanicahaklari/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">حقوق المستخدم</a><a href="/ar/yasaluyari/" style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">إشعار قانوني</a><a href="#" role="button" class="wm-cerez-tercih" data-mx-cerez-tercih style="color:#ffffff;padding:6px 0;text-decoration:underline;min-width:0">تفضيلات ملفات تعريف الارتباط</a></nav></div>
 
   
 
   <script defer src="/src/swiper-bundle.min.js"></script>
   <script defer src="/src/mx-ui.js?v=7c1713d5"></script>
-  <script defer src="/src/mx-store.js?v=9cbb1a93"></script>
+  <script defer src="/src/mx-store.js?v=f12466fe"></script>
   <script defer type="text/javascript" src="/src/js.js?v=b2eba89f"></script>
-  <script defer src="/src/cookie.js?v=120cf97b"></script>
+  <script defer src="/src/cookie.js?v=2d1346e5"></script>
 
 </body>
 
